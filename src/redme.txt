@@ -45,3 +45,68 @@ app.delete("/user", function(req,res){
 app.listen(3000, () => {
     console.log("Server is successfully listening on port 3000")
 })
+
+--------------------------------------------------------------------------------------------------------
+
+console.log("starting a new project")
+
+const express = require("express")
+
+const app = express()
+
+const {adminAuth, userAuth} = require("./middlewares/auth")
+
+app.use('/admin', adminAuth)
+// app.use('/user', userAuth)
+
+app.get('/admin/getAllData', (req, res) => {
+    console.log('get all data')
+    res.send("Welcome to the admin route")
+})
+
+app.delete('/admin/deleteData', (req, res) => {
+    console.log('delete data')
+    res.send("Delete data successfully")
+})
+
+pp.post('/user/login', (req, res) => {
+    console.log('user login')
+    res.send("User login successfully")
+})
+
+app.get('/user', userAuth, (req, res, next) => {
+    res.send({firstName:'Goli', lastName:'bahatkar', age: '09'})
+})
+
+//port is listening and server started on 3000
+app.listen(3000, () => {
+    console.log("Server is successfully listening on port 3000")
+})
+
+-----------------------------------------------------------------
+
+//ERROR handling
+
+const express = require("express")
+
+const app = express()
+
+const { adminAuth, userAuth } = require("./middlewares/auth")
+
+app.use("/", (err, req, res, next) => {
+    res.status(500).send("Internal server error111")
+})
+
+app.get("/getUserData", (req, res) => {
+    try {
+        throw new Error("This is a custom error")
+        res.send("User data fetched successfully")
+    } catch (err) {
+        res.send("ERROR 111")
+    }
+})
+
+//port is listening and server started on 3000
+app.listen(3000, () => {
+    console.log("Server is successfully listening on port 3000")
+})
