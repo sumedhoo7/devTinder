@@ -8,25 +8,13 @@ const { adminAuth, userAuth } = require("./middlewares/auth")
 //If we gave use("/user") then this middleware will only work for the routes which are defined after this middleware and starts with /user
 app.use(express.json()) //middleware to parse incoming JSON requests and put the parsed data in req.body
 
+//ad user into db
 app.post("/signup", async (req, res) => {
-    //User modal instance created of user modal
-    // const user = new User({
-        // firstName: "Monika",
-        // lastName: "Gudadhe",
-        // emailId: "monika.sb@gmail.com",
-        // password: "123456",
-        // age: 23,
-        // gender: "Male"
-    // })
-    //save the user data to the database
-    // await user.save()
-    // res.send("User signup route")
-
     //req.body will be undefined if we don't use express.json() middleware
     //to read json data from the request body we neeed middleware express.json()
     //express.json() middleware is used to parse incoming JSON requests and put the parsed data in req.body
     const user = new User(req.body)
-    try{
+    try {
         await user.save()
         res.send("User signup route")
     } catch (error) {
@@ -35,9 +23,80 @@ app.post("/signup", async (req, res) => {
     }
 })
 
+//get user by email
+app.get("/user", async (req, res) => {
+    try {
+        const userEmail = req.body.emailId
+        //if 2 same email id then mongoose will return the first one entered in the db
+        //define rule that email id should be unique in the db
+        const user = await User.findOne({ emailId: userEmail })
+        //if no user found then return 404
+        if (!user) {
+            return res.status(404).send("User not found")
+        } else {
+            res.send(user)
+        }
+    } catch (error) {
+        console.error("Error occurred while finding user:", error)
+        res.status(500).send("Error occurred while finding user")
+    }
+
+})
+
+//fetch all data
+app.get("/feed", async (req, res) => {
+    try{
+        const users = await User.find({})
+        res.send(users)
+    } catch (error) {
+        console.error("Error occurred while fetching users:", error)
+        res.status(500).send("Error occurred while fetching users")
+    }
+})
+
+//delete user
+app.delete("/user", async (req, res) => {
+    const userId = req.body.userId
+    try {
+        console.log("Deleting user with ID:", userId)
+        //pass directly as we dont have userId in our schema but if we had then we can use findOneAndDelete({userId: userId})
+        const deletedUser = await User.findByIdAndDelete(userId)
+        if (!deletedUser) {
+            return res.status(404).send("User not found")
+        }else{
+            res.send("User deleted successfully")
+        }
+    } catch (error) {
+        console.error("Error occurred while deleting user:", error)
+        res.status(500).send("Error occurred while deleting user")
+    }
+})
+
+//update user
+//there is optional parameter called as returnDocument if before then old data will be returned and if after then new data will be returned
+app.patch("/user", async (req, res) => {
+    const userId = req.body.userId
+    const updateData = req.body
+    try {
+        console.log("Updating user with ID:", userId)
+        //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
+        //{ new: true } option is used to return the updated document instead of the original document
+        const updatedUser = await User.findByIdAndUpdate({_id: userId}, updateData)
+        if (!updatedUser) {
+            return res.status(404).send("User not found")
+        } else {
+            res.send("User updated successfully")
+        }
+    } catch (error) {
+        console.error("Error occurred while updating user:", error)
+        res.status(500).send("Error occurred while updating user")
+    } 
+})
+
 app.post("/login", userAuth, async (req, res) => {
     res.send("User login route")
-})  
+})
+
 //connect with DB first
 //then only start server once connection with DB is established
 connectDB()
