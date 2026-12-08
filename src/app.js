@@ -81,14 +81,19 @@ app.patch("/user", async (req, res) => {
         console.log("Updating user with ID:", userId)
         //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
         //{ new: true } option is used to return the updated document instead of the original document
-        const updatedUser = await User.findByIdAndUpdate({_id: userId}, updateData)
+        const updatedUser = await User.findByIdAndUpdate({_id: userId}, updateData,{
+            returnDocument: "after", //return the updated document instead of the original document 
+            runValidators: true //run the validators defined in the schema before updating the document
+        })
+        console.log("+++++")
+        console.log(updatedUser)
         if (!updatedUser) {
             return res.status(404).send("User not found")
         } else {
             res.send("User updated successfully")
         }
     } catch (error) {
-        console.error("Error occurred while updating user:", error)
+        console.error("Error occurred while updating user:")
         res.status(500).send("Error occurred while updating user")
     } 
 })
