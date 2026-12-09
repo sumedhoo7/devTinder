@@ -1,4 +1,5 @@
 const mongoose = require("mongoose")
+const validator = require("validator") //validator is a library to validate email, url, etc. We can use it to validate email id in the schema
 
 //if require is true means its manditory to fill that field otherwise it wont save data into db
 const userSchema = new mongoose.Schema({
@@ -14,6 +15,12 @@ const userSchema = new mongoose.Schema({
     //should be unique, it will not insert same email id to db
     emailId: {
         type: String,
+        validate: {
+            validator: function (value) {
+                return validator.isEmail(value) //validate email id using validator library
+            },
+            message: "Please enter a valid email address"
+        },
         required: true,
         unique: true,
         lowercase: true, //converts the email to lowercase before saving it to the database

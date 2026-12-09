@@ -3,23 +3,37 @@ const connectDB = require("./config/database")
 const app = express()
 const User = require("./models/user")
 const { adminAuth, userAuth } = require("./middlewares/auth")
-
+const { validateSignUpData } = require("./utils/validation")
+const bcrypt = require('bcrypt')
 // This will works for all the routes which are defined after this middleware
 //If we gave use("/user") then this middleware will only work for the routes which are defined after this middleware and starts with /user
 app.use(express.json()) //middleware to parse incoming JSON requests and put the parsed data in req.body
 
 //ad user into db
 app.post("/signup", async (req, res) => {
-    //req.body will be undefined if we don't use express.json() middleware
-    //to read json data from the request body we neeed middleware express.json()
-    //express.json() middleware is used to parse incoming JSON requests and put the parsed data in req.body
-    const user = new User(req.body)
     try {
+        validateSignUpData(req)
+        const {  firstName, lastName, emailId, password } = req.body
+        const passwordHash = await bcrypt.hash(password, 10)
+    // } catch (error) {
+    //     return res.status(400).send(error.message)
+    // }
+
+    // try {
+        //req.body will be undefined if we don't use express.json() middleware
+        //to read json data from the request body we neeed middleware express.json()
+        //express.json() middleware is used to parse incoming JSON requests and put the parsed data in req.body
+        const user = new User({
+            firstName, lastName, emailId, password: passwordHash
+        })
         await user.save()
         res.send("User signup route")
     } catch (error) {
-        console.error("Error occurred while saving user:", error)
-        res.status(500).send("Error occurred while signing up")
+        if (error.code === 11000 && error.keyPattern && error.keyPattern.emailId) {
+            return res.status(409).send("Email address already exists")
+        }
+        console.error(error)
+        res.status(500).send(error.message)
     }
 })
 
@@ -45,7 +59,7 @@ app.get("/user", async (req, res) => {
 
 //fetch all data
 app.get("/feed", async (req, res) => {
-    try{
+    try {
         const users = await User.find({})
         res.send(users)
     } catch (error) {
@@ -63,7 +77,7 @@ app.delete("/user", async (req, res) => {
         const deletedUser = await User.findByIdAndDelete(userId)
         if (!deletedUser) {
             return res.status(404).send("User not found")
-        }else{
+        } else {
             res.send("User deleted successfully")
         }
     } catch (error) {
@@ -77,11 +91,26 @@ app.delete("/user", async (req, res) => {
 app.patch("/user", async (req, res) => {
     const userId = req.body.userId
     const updateData = req.body
+    const ALLOW_UPDATES = [
+        "userId",
+        "photoUrl",
+        "firstName",
+        "lastName",
+        "age",
+        "gender",
+        "about",
+        "skills"
+    ]
+
+    const isUpdateAllowed = Object.keys(updateData).every((key) => ALLOW_UPDATES.includes(key))
+    if (!isUpdateAllowed) {
+        return res.status(400).send("Invalid updates")
+    }
     try {
         console.log("Updating user with ID:", userId)
         //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
         //{ new: true } option is used to return the updated document instead of the original document
-        const updatedUser = await User.findByIdAndUpdate({_id: userId}, updateData,{
+        const updatedUser = await User.findByIdAndUpdate({ _id: userId }, updateData, {
             returnDocument: "after", //return the updated document instead of the original document 
             runValidators: true //run the validators defined in the schema before updating the document
         })
@@ -95,10 +124,70 @@ app.patch("/user", async (req, res) => {
     } catch (error) {
         console.error("Error occurred while updating user:")
         res.status(500).send("Error occurred while updating user")
-    } 
+    }
 })
 
-app.post("/login", userAuth, async (req, res) => {
+//updateby id
+app.patch("/userUpdate/:userId", async (req, res) => {
+    const userId = req.params.userId
+    const updateData = req.body
+    const ALLOW_UPDATES = [
+        "photoUrl",
+        "firstName",
+        "lastName",
+        "age",
+        "gender",
+        "about",
+        "skills"
+    ]
+
+    const isUpdateAllowed = Object.keys(updateData).every((key) => ALLOW_UPDATES.includes(key))
+    if (!isUpdateAllowed) {
+        return res.status(400).send("Invalid updates")
+    }
+    if (updateData.skills.length > 10) {
+        return res.status(400).send("Skills should not be more than 10")
+    }
+    try {
+        console.log("Updating user with ID:", userId)
+        //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
+        //{ new: true } option is used to return the updated document instead of the original document
+        const updatedUser = await User.findByIdAndUpdate({ _id: userId }, updateData, {
+            returnDocument: "after", //return the updated document instead of the original document 
+            runValidators: true //run the validators defined in the schema before updating the document
+        })
+        console.log("+++++")
+        console.log(updatedUser)
+        if (!updatedUser) {
+            return res.status(404).send("User not found")
+        } else {
+            res.send("User updated successfully")
+        }
+    } catch (error) {
+        console.error("Error occurred while updating user:")
+        res.status(500).send("Error occurred while updating user")
+    }
+})
+
+app.post("/login", async (req, res) => {
+    console.log("++++++++++++++++++++++++")
+    try{
+        const { emailId, password } = req.body
+        const user = await User.findOne({ emailId: emailId})
+        if(!user){
+            throw new Error("Email not present")
+        }else{
+
+        }
+        const isPasswordvalid = await bcrypt.compare(password, user.password)
+        if(isPasswordvalid){
+            res.send("Login successfullt")
+        }else{
+            throw new Error("password is not correct")
+        }
+    }catch(err){
+        res.status(400).send(err.message)
+    }
     res.send("User login route")
 })
 

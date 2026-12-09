@@ -233,3 +233,27 @@ connectDB()
         process.exit(1)
     })
 ----------------------------------------------------------------------------------
+//In some cases we should not alow to update few things like
+userId, email etc(keep userID for timebeing as mondodb and patch is using findAndUpdateByID)
+We will use cookies and headers to get userID instead of passing it in body or we will pass it in url req.params.userId
+Create custom allowlist for patch
+
+if skills are more than 10 then throw error for userUpdate/userId api
+
+for wrong email we need to add proper validation like @ should be there.
+we can take help from external library called validator npm i validator for signup
+this will return true or false value
+----------------------------------------------------------------------------------
+
+password should be stored in hash formate in db
+need to improve signuo api after data sanitization
+
+create helper function before calling signup api
+
+use bcrypt hash function to encrypt password
+npm i decrypt
+decrypt returns promise
+the more encryption method salt method the more it is difficult to break the opassword for hacker
+---------------------------------------------------------------------------------------------------------
+signup with password is implemened 
+next step is to create login api
