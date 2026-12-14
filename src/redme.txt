@@ -257,3 +257,6 @@ the more encryption method salt method the more it is difficult to break the opa
 ---------------------------------------------------------------------------------------------------------
 signup with password is implemened 
 next step is to create login api
+
+//to read the cookie from frontend we need cookie parser
+token divided into 3 part , header, payload, signature
