@@ -75,7 +75,6 @@ app.get("/feed", async (req, res) => {
 app.delete("/user", async (req, res) => {
     const userId = req.body.userId
     try {
-        console.log("Deleting user with ID:", userId)
         //pass directly as we dont have userId in our schema but if we had then we can use findOneAndDelete({userId: userId})
         const deletedUser = await User.findByIdAndDelete(userId)
         if (!deletedUser) {
@@ -110,15 +109,12 @@ app.patch("/user", async (req, res) => {
         return res.status(400).send("Invalid updates")
     }
     try {
-        console.log("Updating user with ID:", userId)
         //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
         //{ new: true } option is used to return the updated document instead of the original document
         const updatedUser = await User.findByIdAndUpdate({ _id: userId }, updateData, {
             returnDocument: "after", //return the updated document instead of the original document 
             runValidators: true //run the validators defined in the schema before updating the document
         })
-        console.log("+++++")
-        console.log(updatedUser)
         if (!updatedUser) {
             return res.status(404).send("User not found")
         } else {
@@ -152,15 +148,12 @@ app.patch("/userUpdate/:userId", async (req, res) => {
         return res.status(400).send("Skills should not be more than 10")
     }
     try {
-        console.log("Updating user with ID:", userId)
         //findByIdAndUpdate and findOneAndUpdate are similar but findByIdAndUpdate is more efficient as it uses the _id field which is indexed by default in MongoDB
         //{ new: true } option is used to return the updated document instead of the original document
         const updatedUser = await User.findByIdAndUpdate({ _id: userId }, updateData, {
             returnDocument: "after", //return the updated document instead of the original document 
             runValidators: true //run the validators defined in the schema before updating the document
         })
-        console.log("+++++")
-        console.log(updatedUser)
         if (!updatedUser) {
             return res.status(404).send("User not found")
         } else {
@@ -173,7 +166,6 @@ app.patch("/userUpdate/:userId", async (req, res) => {
 })
 
 app.post("/login", async (req, res) => {
-    console.log("++++++++++++++++++++++++")
     try {
         const { emailId, password } = req.body
         const user = await User.findOne({ emailId: emailId })
@@ -188,7 +180,6 @@ app.post("/login", async (req, res) => {
             //hiding id inside oken and adding secret key that is password
             //secret key is imp
             const token = await jwt.sign({ _id: user._id }, "DEV@Tinder&790")
-            console.log(token)
             //add the token to cookie and send the response back to the user
             res.cookie("token", token)
             res.send("Login successfullt")
@@ -203,7 +194,6 @@ app.post("/login", async (req, res) => {
 
 app.get("/profile", async (req, res) => {
     try {
-        console.log(req.cookies)
         const cookies = req.cookies
 
         const { token } = cookies
@@ -213,10 +203,8 @@ app.get("/profile", async (req, res) => {
 
         const isTokenValid = await jwt.verify(token, "DEV@Tinder&790")
 
-        console.log("*********", isTokenValid)
         const { _id } = isTokenValid
         const user = await User.findById(_id)
-        console.log("logged in user is: ", _id)
         if (!user) {
             throw new Error("please login again")
         }
@@ -230,7 +218,6 @@ app.get("/profile", async (req, res) => {
 //then only start server once connection with DB is established
 connectDB()
     .then(() => {
-        console.log("Database connection established successfully")
         //port is listening and server started on 3000
         app.listen(3000, () => {
             console.log("Server is successfully listening on port 3000")

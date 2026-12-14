@@ -1,5 +1,4 @@
  const adminAuth = (req, res, next) => {
-    console.log("In the middleware")
     const token = "xyz"
     const isAdminAuthorized = token === "xyz" ? true : false
     if (!isAdminAuthorized) {
@@ -10,7 +9,6 @@
 }
 
  const userAuth = (req, res, next) => {
-    console.log("In the middleware")
     const token = "xyzfdvdv"
     const isAdminAuthorized = token === "xyz" ? true : false
     if (!isAdminAuthorized) {
