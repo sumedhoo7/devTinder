@@ -260,3 +260,8 @@ next step is to create login api
 
 //to read the cookie from frontend we need cookie parser
 token divided into 3 part , header, payload, signature
+there is no standard practice of expiring the token and cookies, it varies from app to app
+
+Instead of seting token in login we can add it in schema method.
+we can offload creating jwt token logic into handler methot into schema method, and its a best practice
+

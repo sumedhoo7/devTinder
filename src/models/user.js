@@ -1,6 +1,7 @@
 const mongoose = require("mongoose")
 const validator = require("validator") //validator is a library to validate email, url, etc. We can use it to validate email id in the schema
-
+const jwt = require("jsonwebtoken")
+const bcrypt = require('bcrypt')
 //if require is true means its manditory to fill that field otherwise it wont save data into db
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -70,6 +71,29 @@ const userSchema = new mongoose.Schema({
     //giving this feature by default and will create createdAt and updated datedAt fields in the db. 
     //So we can use timestamps option in the schema to create these fields automatically
 }, { timestamps: true }) //timestamps will automatically add createdAt and updatedAt fields to the schema;
+
+
+//dont use it as arror function
+//this keyword dont work in arrow function
+userSchema.methods.getJWT = async function(){
+     //it will represent that particular instance and here it is userschema
+     const user = this
+     const token = await jwt.sign({_id: user._id}, "DEV@Tinder&790", {
+        expiresIn: "1d"
+     })
+     return token
+}
+
+userSchema.methods.validatePassword = async function(passwordInputByUser){
+    const user = this
+    const passwordHash = user.password
+
+    const isPasswordValid = await bcrypt.compare(
+        passwordInputByUser,
+        passwordHash
+    )
+    return isPasswordValid;
+}
 
 // const User = mongoose.model("User", userSchema)
 
