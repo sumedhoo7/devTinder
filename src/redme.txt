@@ -265,3 +265,27 @@ there is no standard practice of expiring the token and cookies, it varies from 
 Instead of seting token in login we can add it in schema method.
 we can offload creating jwt token logic into handler methot into schema method, and its a best practice
 
+----------------------------------------------------------------------------------------------------------
+
+//AUTH ROUTER
+- Post api /signup
+- Post login 
+- Post /logout
+
+//PROFILE ROUTER
+- Get /profile
+- Patch /profile/edit
+- Patch /profile/password
+
+//CONNECTION REQUEST ROUTER
+- Post /request/send/interested/:userId
+- Post /request/send/ignore/:userId
+- Post /request/review/accepted/:rejectionId
+- Post /request/review/rejected/:rejectionId
+
+//USER CONNECTION ROUTER
+- Get /user/connections
+- Get /user/requests/received
+- Get /user/feed
+
+status: ignore, interested, accepted, rejected
