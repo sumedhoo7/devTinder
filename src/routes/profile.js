@@ -2,7 +2,7 @@ const express = require("express")
 const { randomInt } = require("crypto")
 const bcrypt = require("bcrypt")
 const { userAuth } = require("../middlewares/auth")
-const { validateEditProfileData } = require("../utils/validation")
+const { validateEditProfileData, validatePassword } = require("../utils/validation")
 const profileRouter = express.Router()
 
 const generatePassword = () => {
@@ -66,6 +66,22 @@ profileRouter.patch("/profile/password", userAuth, async (req, res) => {
     } catch (error) {
         console.error("Error updating password:", error)
         res.status(500).json({ error: "Unable to update password" })
+    }
+})
+
+profileRouter.patch("/profile/changePassword", userAuth, async (req, res) => {
+    const { password } = req.body
+    if (!validatePassword(password)) {
+        return res.status(400).send("Password must be at least 8 characters long and contain at least one number and one special character")
+    }
+
+    try {
+        req.user.password = await bcrypt.hash(password, 10)
+        await req.user.save()
+        res.send("Password updated successfully")
+    } catch (error) {
+        console.error("Error updating password:", error)
+        res.status(500).send("Unable to update password")
     }
 })
 

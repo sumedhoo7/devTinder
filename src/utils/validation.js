@@ -1,5 +1,12 @@
 const validator = require('validator')
 
+const validatePassword = (password) => {
+    return typeof password === "string"
+        && password.length >= 8
+        && /\d/.test(password)
+        && /[^A-Za-z0-9\s]/.test(password)
+}
+
 const validateSignUpData = (req) => {
     const { firstName, lastName, emailId, password } = req.body
     if (!firstName || !lastName) {
@@ -24,5 +31,6 @@ const validateEditProfileData = (req) => {
 
 module.exports = {
     validateSignUpData,
-    validateEditProfileData
+    validateEditProfileData,
+    validatePassword
 }
