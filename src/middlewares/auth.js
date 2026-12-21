@@ -36,6 +36,9 @@ const userAuth = async (req, res, next) => {
         //find the user
         const { _id } = decodedObj
         const user = await User.findById(_id)
+        console.log("*************************")
+        console.log(user)
+                console.log("*************************")
         if (!user) {
             throw new Error("User not found")
         }
