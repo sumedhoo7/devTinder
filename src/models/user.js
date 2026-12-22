@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
     firstName: {
         type: String,
         required: true,
+        index: true,
         minLength: 3, //minimum length for firstName is 3
         maxLength: 50, //maximum length for firstName is 50
     },
@@ -75,16 +76,16 @@ const userSchema = new mongoose.Schema({
 
 //dont use it as arror function
 //this keyword dont work in arrow function
-userSchema.methods.getJWT = async function(){
-     //it will represent that particular instance and here it is userschema
-     const user = this
-     const token = await jwt.sign({_id: user._id}, "DEV@Tinder&790", {
+userSchema.methods.getJWT = async function () {
+    //it will represent that particular instance and here it is userschema
+    const user = this
+    const token = await jwt.sign({ _id: user._id }, "DEV@Tinder&790", {
         expiresIn: "1d"
-     })
-     return token
+    })
+    return token
 }
 
-userSchema.methods.validatePassword = async function(passwordInputByUser){
+userSchema.methods.validatePassword = async function (passwordInputByUser) {
     const user = this
     const passwordHash = user.password
 

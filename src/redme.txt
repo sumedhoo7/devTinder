@@ -289,3 +289,23 @@ we can offload creating jwt token logic into handler methot into schema method, 
 - Get /user/feed
 
 status: ignore, interested, accepted, rejected
+---------------------------------------------------------------------------------------
+
+From 10000 of records if need to fine one user bases on id then indexing required else
+db search will be very slow and time consuming
+
+here we can use email id as an index as during login we are finding on bases of email
+also emails are unique
+
+mongoose we have indx for schema
+const userSchema = new Schema({
+    type: String,
+    index: true,
+    unique: true
+})
+
+compound indexing is require when we are dealing with t different user search on bases of id
+In our case we are checking connection request for fromUserId and toUserId
+Hence for both indexing is required in connectRequest schema
+In user schema we can have a indexing on first name and last name
+Do not add everything as index
